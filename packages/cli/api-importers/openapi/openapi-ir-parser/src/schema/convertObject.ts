@@ -309,11 +309,16 @@ export function convertObject({
             const resolvedPropertySchema = isReferenceObject(propertySchema)
                 ? context.resolveSchemaReference(propertySchema)
                 : propertySchema;
+            // An explicit local readOnly/writeOnly takes priority over the referenced schema's value,
+            // allowing consumers to override readOnly: true from a $ref'd base schema.
             const readonly =
-                ("readOnly" in propertySchema && propertySchema.readOnly === true) || resolvedPropertySchema.readOnly;
+                "readOnly" in propertySchema
+                    ? propertySchema.readOnly === true
+                    : resolvedPropertySchema.readOnly === true;
             const writeonly =
-                ("writeOnly" in propertySchema && propertySchema.writeOnly === true) ||
-                resolvedPropertySchema.writeOnly;
+                "writeOnly" in propertySchema
+                    ? propertySchema.writeOnly === true
+                    : resolvedPropertySchema.writeOnly === true;
 
             const isRequired =
                 allRequired.includes(propertyName) && (!readonly || context.options.respectReadonlySchemas);
